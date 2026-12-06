@@ -1,0 +1,158 @@
+VERIFICA TECNICA - MAKER PRINT LAB
+=================================
+
+Controlli eseguiti in ambiente locale:
+- Sintassi JavaScript del frontend: OK (node --check)
+- Sintassi JavaScript del Worker: OK (node --check)
+- Schema SQL + seed catalogo ROLY: OK (eseguiti su SQLite locale; 4 prodotti e 431 combinazioni colore/taglia importate dopo correzione delle taglie estese CA6424; categorie Abbigliamento, Sport, Gadget e Kit presenti)
+- Verifica presenza tabelle utenti, sessioni, categorie, prodotti, varianti, preventivi,
+  righe preventivo, impostazioni e tentativi autenticazione: OK
+- Controllo manuale delle rotte e dei permessi principali: eseguito.
+
+Correzioni incluse in questa revisione:
+- Corretto errore di visualizzazione del prezzo nella scheda prodotto.
+- Aggiornamento immagine della scheda in base alla variante colore/taglia quando
+  la variante possiede un image_key; caricamento delle foto varianti dal pannello prodotto.
+- Aggiornata la selezione taglia: dopo aver scelto il colore, il menu mostra soltanto
+  le taglie effettivamente associate a quel colore.
+- Corretta la lista preventivi amministratore: i preventivi con prezzo da confermare
+  non vengono visualizzati come €0,00.
+- Verifica lato server della combinazione colore/taglia prima di accettare il preventivo.
+- Controllo formato email e limiti su quantità e numero di righe del preventivo.
+- Soglia e percentuale sconto configurabili dall'amministratore.
+- Gestione categorie dal pannello, inclusa riattivazione delle categorie disattivate.
+- Accesso ai file grafici dei preventivi riservato all'amministratore.
+- Limitazione dei tentativi di accesso, registrazione e configurazione iniziale.
+- Caricamento dei file grafici prima della creazione della richiesta per evitare
+  preventivi salvati senza aver completato il caricamento degli allegati.
+
+NON ANCORA VERIFICATO:
+- Deploy reale sul profilo Cloudflare del titolare.
+- Collegamento reale a D1 e R2 e test end-to-end nel dominio workers.dev.
+- Test browser su più dispositivi e test con account cliente/amministratore reali.
+- Completamento del catalogo generale Maker Print Lab con tutte le categorie e i prodotti
+  concordati: il seed attuale copre soltanto 4 prodotti ROLY.
+- Le immagini del seed sono URL esterni e non sono ancora archiviate in R2; verificare
+  diritti d’uso e trasferimento stabile prima della pubblicazione.
+
+Questa verifica non equivale a un collaudo di produzione. Non dichiarare l'app pronta
+per i clienti finché i controlli Cloudflare e i test end-to-end non sono completati.
+
+
+AGGIORNAMENTO PAGAMENTI E PREVENTIVI
+- Aggiunta scelta del metodo preferito: bonifico, PayPal, da concordare.
+- Aggiunti campi amministratore per intestatario, banca, IBAN, causale e URL PayPal.
+- Il preventivo salva il metodo scelto.
+- Le istruzioni di bonifico vengono mostrate solo se il totale è definito e l’IBAN è configurato.
+- Il link PayPal viene mostrato solo se il totale è definito e l’URL è configurato.
+- Non c’è ancora incasso automatico né verifica automatica del pagamento: serve integrazione API e test con account del titolare.
+- Verificati localmente: node --check su Worker e JavaScript frontend; esecuzione completa schema SQL su SQLite in memoria.
+
+AGGIORNAMENTO CATALOGO CA6424 (06/12/2026)
+- Corrette le taglie estese: XS–3XL nei colori base; 4XL soltanto colori 01, 60, 55, 58, 02; 5XL soltanto colori 01, 60, 05, 55, 58, 02, secondo catalogo ROLY 2026.
+- Varianti CA6424 corrette: 88 combinazioni. Totale catalogo seed: 431 combinazioni.
+- Prezzo CA6424 impostato da confermare: il precedente €3,00 non è stato validato come prezzo di vendita Maker Print Lab.
+- Fotografie non copiate nel pacchetto: nessuna licenza di riutilizzo verificata e download non disponibile in ambiente. Non pubblicare immagini esterne senza autorizzazione.
+
+
+CORREZIONE INSTALLAZIONE (06/12/2026)
+- Il nuovo Worker usa il nome maker-print-lab, separato dal vecchio Worker statico restless-silence-6edc: la procedura non deve sovrascrivere il sito attuale.
+- Se la creazione del bucket R2 fallisce, lo script si interrompe prima di applicare il deploy.
+- Questo aggiornamento non sostituisce il collaudo online né completa il catalogo.
+
+AGGIORNAMENTO PANNELLO NOTIFICHE AMMINISTRATORE (06/12/2026)
+- Aggiunta voce Notifiche nel pannello amministratore.
+- La schermata usa l'endpoint autenticato /api/notifications, che restituisce soltanto le notifiche dell'utente autenticato (anche amministratore).
+- Visualizza conteggio non lette, data, messaggio e preventivo collegato.
+- Consente di segnare una notifica come letta e aprire il preventivo associato.
+- Verificata sintassi JavaScript frontend e Worker con Node.js.
+- Non ancora eseguito test end-to-end su Cloudflare: richiede D1/R2 reali e account di prova.
+
+COLLAUDO PERMESSI E PRIVACY - 06/12/2026
+- Verificata la sintassi del Worker con Node.js (node --check): OK.
+- Eseguiti test SQL locali con due clienti, un amministratore e un preventivo ospite:
+  * il cliente A vede soltanto i preventivi associati al proprio account: OK;
+  * il cliente B vede soltanto i preventivi associati al proprio account: OK;
+  * l'amministratore vede tutti i preventivi: OK;
+  * dopo la verifica email, i preventivi ospiti con lo stesso indirizzo vengono associati all'account: OK;
+  * i clienti A e B non possono accedere agli allegati grafici dell'altro: OK.
+- Chiarimento: i test sopra verificano le query e le regole SQL in ambiente locale; non sono test HTTP end-to-end del Worker distribuito.
+- Da completare prima della pubblicazione: test HTTP/browser con account reali su Cloudflare, verifica invio email Resend, controllo cookie/sessioni su browser e dispositivi diversi.
+- Il file schema.sql rappresenta lo schema completo per una nuova installazione. Le migrazioni additive (0002 e successive) sono destinate a database preesistenti alla rispettiva modifica e non vanno eseguite dopo schema.sql su un database appena creato, perché alcune colonne sono già presenti.
+
+FLUSSO ORDINE E SEGNALAZIONE PAGAMENTO - 06/12/2026
+- Aggiunto endpoint autenticato POST /api/quotes/:id/payment-notice.
+- Il cliente può segnalare il pagamento soltanto per un proprio preventivo accettato,
+  con importo definito e pagamento nello stato "in_attesa".
+- La segnalazione porta lo stato a "segnalato_cliente" e genera una notifica agli
+  amministratori; non conferma automaticamente l'incasso.
+- Aggiunto nel dettaglio preventivo il pulsante "Ho effettuato il pagamento" e il
+  messaggio di stato dopo la segnalazione.
+- La verifica dell'accredito resta manuale da parte dell'amministratore. Non è
+  presente un'integrazione PayPal API/webhook e non va dichiarato un incasso automatico.
+- Verificati: node --check sul Worker e sul JavaScript frontend; test SQLite della
+  sequenza Nuovo -> Accettato/In attesa -> Segnalato dal cliente -> Verificato;
+  controllo del caso con prezzo ancora da confermare.
+- Non ancora verificati: test HTTP/browser end-to-end sul Worker Cloudflare reale,
+  notifiche email effettive e pagamento reale.
+
+AVANZAMENTO ORDINI E SPEDIZIONI - 06/12/2026
+- Aggiunti campi ordine: stato lavorazione, corriere, tracking, data spedizione,
+  data consegna e data ultimo aggiornamento.
+- Nuovo endpoint amministratore PATCH /api/admin/quotes/:id/fulfillment, riservato
+  all'amministratore e utilizzabile dopo l'accettazione del preventivo.
+- Stati disponibili: in attesa, in lavorazione, in preparazione, spedito,
+  consegnato, annullato.
+- Per impostare lo stato spedito sono obbligatori corriere e tracking.
+- Il cliente riceve una notifica in-app a ogni aggiornamento e vede lo stato e i
+  dati di spedizione nel dettaglio del proprio preventivo.
+- Pannello amministratore: aggiunti selettori stato ordine, corriere, tracking e
+  pulsante di salvataggio.
+- Verificati: node --check Worker, node --check JavaScript frontend, schema SQLite
+  per nuova installazione, migrazione 0008 su schema precedente e persistenza dati
+  di spedizione. Non eseguiti test HTTP su Cloudflare reale.
+
+Aggiornamento locale - gestione immagini catalogo:
+- Aggiunto endpoint amministratore POST /api/admin/image/delete.
+- L'eliminazione accetta solo chiavi nella cartella products con estensioni PNG/JPG/WebP.
+- Prima di cancellare da R2 verifica che l'immagine non sia ancora referenziata da prodotti, varianti o categorie.
+- Il modulo di modifica prodotto raccoglie le vecchie immagini e, dopo il salvataggio riuscito, richiede la cancellazione delle immagini non più utilizzate.
+- Verifiche eseguite: node --check sul worker; node --check sullo script inline frontend; schema SQLite e controllo riferimenti immagine. Tutti superati.
+- Non ancora verificato su un account Cloudflare reale né con bucket R2 remoto.
+
+IMPORTAZIONE CATALOGO - ANTEPRIMA PRIMA DELLA CONFERMA (06/12/2026)
+- La schermata di importazione ora separa la verifica del file dall'effettiva scrittura nel catalogo.
+- Prima della conferma mostra conteggio prodotti/varianti, nuovi prodotti e prodotti da aggiornare, codici, nomi, numero varianti e prezzi.
+- La conferma è esplicita; annullando non viene chiamato l'endpoint di importazione.
+- Rafforzati i controlli lato browser su codice/nome, duplicati, prezzo, numero varianti, colore/taglia e giacenza.
+- Verificati localmente: node --check sul Worker e sul JavaScript inline frontend.
+- Limiti non rimossi: il backend accetta JSON fino a 50 prodotti per richiesta; le immagini devono essere già caricate e riferite tramite image_key. Non è ancora un importatore CSV/Excel né importa automaticamente le immagini da cartelle.
+- Non eseguiti test HTTP end-to-end su Cloudflare remoto.
+
+IMPORTAZIONE CATALOGO CSV - AGGIORNAMENTO LOCALE
+- La schermata amministratore accetta ora file CSV oltre al JSON già supportato.
+- Il modello scaricabile è CSV con intestazioni: code, name, category_id, description,
+  price, color, size, stock, image_key.
+- Ogni riga CSV rappresenta una variante; le righe con lo stesso codice prodotto
+  vengono raggruppate prima di mostrare l'anteprima.
+- Supportati delimitatori virgola e punto e virgola, campi tra virgolette e doppie
+  virgolette secondo il formato CSV comune.
+- Restano attivi anteprima, controlli di validazione, massimo 50 prodotti e conferma
+  esplicita prima della scrittura. Le immagini devono essere già caricate in R2 e
+  indicate tramite image_key; non viene effettuato upload automatico da cartelle.
+- Test locali: node --check sul JavaScript frontend e Worker; test parser con due
+  varianti dello stesso codice e giacenze diverse: superato.
+- Non ancora eseguiti test browser o HTTP su Cloudflare reale.
+
+VERIFICA CONSOLIDATA PRE-PUBBLICAZIONE - 06/12/2026
+- Eseguito node --check src/worker.js: OK.
+- Eseguito estrazione dello script inline da public/index.html e node --check: OK.
+- Eseguito TEST_DATABASE.py: OK.
+  * schema nuovo: 11 tabelle;
+  * seed ROLY: 4 prodotti e 431 varianti;
+  * percorso migrazioni database esistente: 0002, 0003, 0004, 0006, 0007, 0008: OK.
+- Aggiunti script npm per i controlli sintattici e le migrazioni 0003/0006 mancanti dalla sezione scripts.
+- Aggiunto TEST_DATABASE.py ripetibile per controllare schema nuovo, seed e migrazioni legacy.
+- Aggiornata la documentazione per descrivere Resend come integrazione presente ma non attiva finché i secrets non sono configurati.
+- BLOCCANTI PUBBLICAZIONE: wrangler.toml contiene ancora database_id placeholder INSERITO_DAL_SETUP; non è stato eseguito login Cloudflare né deploy remoto; D1 e R2 remoti non sono stati creati/verificati; RESEND_API_KEY, MAIL_FROM e APP_URL non sono configurati; catalogo e diritti immagini da completare/verificare.
+- Nota: il test di migrazione è stato eseguito su schema legacy minimo compatibile con le tabelle users/quotes, non su una copia di produzione; non sostituisce un backup e un collaudo sul database reale.

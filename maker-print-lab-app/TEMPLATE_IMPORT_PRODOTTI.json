@@ -1,0 +1,18 @@
+{
+  "products": [
+    {
+      "code": "MPL-NUOVO-001",
+      "name": "Nome prodotto",
+      "category_id": null,
+      "description": "Descrizione prodotto",
+      "price": null,
+      "active": true,
+      "featured": false,
+      "variants": [
+        { "color": "Nero", "size": "M", "stock": null, "image_key": null },
+        { "color": "Nero", "size": "L", "stock": null, "image_key": null },
+        { "color": "Bianco", "size": "M", "stock": null, "image_key": null }
+      ]
+    }
+  ]
+}

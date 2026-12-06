@@ -1,0 +1,17 @@
+name = "maker-print-lab"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "maker-print-lab-db"
+database_id = "INSERITO_DAL_SETUP"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "maker-print-lab-files"

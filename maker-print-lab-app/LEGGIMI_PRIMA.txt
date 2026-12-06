@@ -1,0 +1,109 @@
+MAKER PRINT LAB - APPLICAZIONE WEB
+==================================
+
+Questo pacchetto contiene un'applicazione full-stack per Cloudflare Workers:
+- interfaccia italiana responsive per PC e smartphone;
+- catalogo pubblico con categorie, ricerca e schede prodotto;
+- varianti colore/taglia con possibilità di associare una foto specifica a ogni combinazione;
+- account cliente e sessioni protette;
+- area amministratore con creazione/modifica/disattivazione prodotti;
+- caricamento immagini prodotto e file grafici su Cloudflare R2;
+- richieste preventivo salvate nel database condiviso D1;
+- sconto configurabile dal pannello amministratore (impostazione iniziale: 5% da 5 pezzi);
+- archivio preventivi cliente e gestione stato lato amministratore;
+- gestione categorie, inclusa attivazione/disattivazione e ordinamento;
+- controlli lato server su varianti selezionate, email, quantità e tentativi di accesso;
+- allegati grafici privati, consultabili dall’amministratore nei dettagli del preventivo;
+- impostazioni email e numero WhatsApp;
+- scelta del metodo di pagamento preferito nel preventivo (bonifico, PayPal o da concordare);
+- dati bonifico configurabili dall’amministratore e visualizzati al cliente dopo la richiesta;
+- collegamento a un URL PayPal configurato dall’amministratore, mostrato solo quando il preventivo ha un totale definito.
+
+IMPORTANTE: questo non è un archivio HTML da caricare con “upload static assets”.
+È un progetto Worker con API, database e archivio file. Per attivarlo occorre eseguire
+una sola procedura iniziale da Windows con CONFIGURA_E_PUBBLICA.bat.
+
+REQUISITI
+- PC Windows;
+- account Cloudflare;
+- Node.js LTS installato (https://nodejs.org);
+- accesso al proprio account Cloudflare durante il collegamento.
+
+ATTIVAZIONE
+1. Estrai TUTTA la cartella ZIP in una cartella del PC.
+2. Se non hai Node.js, installa la versione LTS dal sito ufficiale.
+3. Fai doppio clic su CONFIGURA_E_PUBBLICA.bat.
+4. Quando Cloudflare mostra il database_id, copialo in wrangler.toml al posto di INSERITO_DAL_SETUP, salva e premi un tasto nella finestra.
+5. Lo script crea il bucket R2 (se la creazione fallisce, si interrompe senza pubblicare), applica schema.sql e importa catalogo_roly_seed.sql. Se lo script viene rilanciato dopo una pubblicazione parziale, l’importazione usa INSERT OR IGNORE per non duplicare i record.
+6. Segui i passaggi successivi. Non attivare piani a pagamento; se Cloudflare chiede di aggiungere un metodo di pagamento o attivare un servizio a pagamento, interrompi e chiedi prima.
+6. Al termine apri l'indirizzo workers.dev indicato. Al primo accesso appare la creazione dell'amministratore.
+
+DATI E SICUREZZA
+- I dati dei clienti e dei preventivi sono condivisi nel database Cloudflare D1.
+- Password salvate con derivazione PBKDF2 e salt; sessione in cookie HttpOnly/Secure.
+- Non condividere la chiave ADMIN_SETUP_KEY e non inviare la password amministratore.
+- La chiave di prima configurazione è richiesta solo per creare il primo amministratore.
+
+LIMITI DELLA PRIMA VERSIONE
+- Il codice include l’integrazione email Resend per verifica indirizzo e recupero password. L’invio automatico resta inattivo finché non vengono configurati RESEND_API_KEY, MAIL_FROM (mittente verificato) e APP_URL come secrets Cloudflare.
+- WhatsApp Business API non è collegata; il cliente apre WhatsApp con un messaggio precompilato e conferma manualmente l’invio. Non è un invio automatico.
+- I pagamenti non sono ancora incassati o verificati automaticamente: il bonifico mostra i dati bancari inseriti dall’amministratore; PayPal apre il link di pagamento configurato. La conferma del pagamento resta manuale nel pannello. Per un checkout PayPal integrato con conferma automatica serviranno credenziali API PayPal e un collaudo dedicato.
+- Il PDF fiscale/fattura non è un modulo contabile. I preventivi hanno una vista stampabile con la funzione del browser “Stampa / Salva PDF”; non è una fattura fiscale.
+- Il catalogo seed contiene 4 prodotti ROLY e le varianti documentate nel file manifest. Le foto iniziali sono URL esterni dei fornitori/rivenditori, non immagini archiviate nel bucket R2; vanno verificate per diritti e disponibilità prima dell’apertura al pubblico. Il resto del catalogo va ancora completato con codici, foto, colori, taglie e prezzi verificati.
+- Il caricamento file supporta immagini JPG/PNG/WebP e PDF fino a 5 MB.
+- La regola sconto iniziale è 5% al raggiungimento di 5 pezzi totali, calcolata sui prodotti con prezzo definito; percentuale e soglia sono modificabili nel pannello amministratore.
+- Il piano gratuito Cloudflare ha limiti d'uso e non è illimitato. Se il traffico supera le quote gratuite, il servizio può limitare le richieste.
+
+FILE PRINCIPALI
+- wrangler.toml: configurazione Worker, D1 e R2.
+- schema.sql: struttura del database e categorie iniziali.
+- catalogo_roly_seed.sql: prima importazione di 4 prodotti ROLY con le varianti attualmente documentate; viene importato dallo script di configurazione.
+- src/worker.js: API, autenticazione, preventivi e amministrazione.
+- public/index.html: interfaccia utente.
+
+Non caricare questa cartella usando il vecchio flusso di caricamento di soli file statici: serve la pubblicazione Worker tramite Wrangler.
+
+
+STATO VERIFICHE (06/12/2026)
+- Verificati localmente: sintassi Worker, sintassi JavaScript frontend, creazione dello schema D1 su SQLite, importazione seed ROLY e migrazioni additive per database precedente.
+- Il test locale del seed rileva 4 prodotti e 431 varianti.
+- Non ancora verificati: collegamento a un account Cloudflare reale, deploy, D1/R2 remoti, test browser/HTTP end-to-end, invio email reale e test su smartphone fisici.
+- Il catalogo iniziale è parziale: le immagini esterne e i dati dei prodotti devono essere controllati per disponibilità, correttezza e diritti prima dell’apertura al pubblico.
+- Consulta VERIFICA_TECNICA.txt per l’elenco dei controlli e dei limiti ancora aperti.
+
+
+AGGIORNAMENTO PAGAMENTI (06/12/2026)
+- Lo schema nuovo include lo stato pagamento separato dallo stato preventivo.
+- Per database già esistenti, eseguire una sola volta: npm run db:migrate:payments.
+- Gli stati supportati sono: non_richiesto, in_attesa, segnalato_cliente, verificato, rifiutato, rimborsato.
+- La conferma effettiva del pagamento resta un controllo manuale dell’amministratore; un link PayPal aperto o un bonifico dichiarato dal cliente non vengono considerati automaticamente pagati.
+
+IMPORTAZIONE PRODOTTI IN BLOCCO
+-------------------------------
+Il backend include POST /api/admin/products/import (solo amministratore).
+Accetta JSON nel formato TEMPLATE_IMPORT_PRODOTTI.json, da 1 a 50 prodotti per chiamata.
+Il codice prodotto identifica il prodotto: se il codice esiste, la scheda viene aggiornata.
+Le varianti inviate sostituiscono le varianti attuali di quel prodotto; inviare quindi l'elenco completo colore/taglia.
+Sono controllati codici duplicati, prezzo, colori/taglie duplicate e disponibilità non valida.
+Questa API è predisposta; la schermata visuale di importazione nel pannello admin e il test remoto D1 restano da completare.
+
+
+SICUREZZA ACCOUNT - RECUPERO PASSWORD E VERIFICA EMAIL
+----------------------------------------------------
+La versione include il flusso per richiedere il reset password e verificare l'indirizzo email.
+Per inviare i messaggi occorre configurare un provider email (integrazione Resend):
+- RESEND_API_KEY: chiave API privata del provider; inserirla solo come secret Cloudflare.
+- MAIL_FROM: mittente autorizzato/verificato presso il provider (non basta indicare un indirizzo Gmail non verificato).
+- APP_URL: URL pubblico HTTPS dell'app, senza slash finale.
+
+Dopo aver creato e verificato il dominio mittente presso Resend, dalla cartella del progetto eseguire:
+  npx wrangler secret put RESEND_API_KEY
+  npx wrangler secret put MAIL_FROM
+  npx wrangler secret put APP_URL
+
+Su un database già esistente, applicare una sola volta la migrazione:
+  npm run db:migrate:email-security
+
+Su un database nuovo, schema.sql crea già le nuove tabelle e i campi necessari.
+La verifica dell'email collega allo stesso account i preventivi ospiti con identico indirizzo email.
+Il reset password revoca le sessioni attive dopo il cambio password.

@@ -1,0 +1,21 @@
+{
+  "name": "maker-print-lab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "db:apply": "wrangler d1 execute maker-print-lab-db --remote --file=./schema.sql",
+    "dev": "wrangler dev",
+    "db:migrate:payments": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0002_quote_payment_tracking.sql",
+    "db:migrate:notifications": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0004_notifications.sql",
+    "db:migrate:email-security": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0007_email_security.sql",
+    "db:migrate:order-fulfillment": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0008_order_fulfillment.sql",
+    "db:migrate:acceptance": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0003_quote_acceptance.sql",
+    "db:migrate:profile": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0006_customer_profile.sql",
+    "check:worker": "node --check ./src/worker.js",
+    "check:frontend": "node -e \"const fs=require('fs');const s=fs.readFileSync('public/index.html','utf8');const m=[...s.matchAll(/<script(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/script>/gi)];if(!m.length)throw Error('Script frontend non trovato');fs.writeFileSync('.frontend-check.js',m.map(x=>x[1]).join('\\\\n'));\" && node --check ./.frontend-check.js && node -e \"require('fs').unlinkSync('.frontend-check.js')\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0"
+  }
+}

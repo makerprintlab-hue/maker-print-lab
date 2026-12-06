@@ -1,0 +1,75 @@
+{
+  "updated": "2026-12-06",
+  "status": "importazione iniziale dati catalogo; non ancora applicata al Cloudflare live",
+  "items": [
+    {
+      "code": "R1070",
+      "name": "Felpa girocollo Clasica ROLY",
+      "source_image": "https://articulosroly.com/assets/img/productos/oktextil/grandes/clasica_ref_su1070_roly_oktextil-3.webp",
+      "price_eur": null,
+      "source_page": "https://roly.eu/it/model_SU1070"
+    },
+    {
+      "code": "CA6424",
+      "name": "T-shirt Atomic 150 ROLY",
+      "source_image": "https://www.textilwaren24.eu/media/46/c0/52/1700202473/ry6424_g.jpg?ts=1700202473",
+      "price_eur": null,
+      "source_page": "https://roly.eu/it/model_CA6424",
+      "size_rules": {
+        "base_sizes": [
+          "XS",
+          "S",
+          "M",
+          "L",
+          "XL",
+          "2XL",
+          "3XL"
+        ],
+        "4XL_colors": [
+          "01",
+          "60",
+          "55",
+          "58",
+          "02"
+        ],
+        "5XL_colors": [
+          "01",
+          "60",
+          "05",
+          "55",
+          "58",
+          "02"
+        ]
+      },
+      "notes": "La scheda tecnica 2026 indica XS–3XL come taglie base; 4XL solo colori 01,60,55,58,02; 5XL solo colori 01,60,05,55,58,02. Prezzo non confermato nel listino di vendita Maker Print Lab."
+    },
+    {
+      "code": "R6432",
+      "name": "Giacca softshell Antartida ROLY",
+      "source_image": "https://www.shirt-discount.ch/images/product_images/original_images/RY6432_Produktebild_2_2026.jpg",
+      "price_eur": 19.9,
+      "source_page": "https://roly.eu/it/model_SS6432"
+    },
+    {
+      "code": "R6438",
+      "name": "Gilet softshell Quebec ROLY",
+      "source_image": "https://www.prolaboral.com/194468-large_default/chaleco-roly-quebec-6438.jpg",
+      "price_eur": 16.9,
+      "source_page": "https://roly.eu/it/model_SS6438"
+    }
+  ],
+  "notes": [
+    "SU1070: importati i 22 codici colore leggibili nella scheda tecnica; un rivenditore mostra 31 colori. Non è stata inventata la lista mancante.",
+    "SU1070: prezzo lasciato da confermare perché i prezzi comunicati sono diversi tra adulto e bambino.",
+    "Le immagini sono URL esterni e non file copiati nel pacchetto. Per renderle permanenti vanno caricate nel bucket R2 dopo verifica dei diritti d’uso.",
+    "Disponibilità/stock non importata: cambia in tempo reale presso il fornitore.",
+    "CA6424: corrette le combinazioni taglia/colore usando le estensioni 4XL e 5XL limitate ai codici colore esplicitamente indicati nel catalogo 2026. Non viene importata disponibilità di magazzino.",
+    "Le fotografie non sono state scaricate nel pacchetto: i link esterni non equivalgono a una licenza di riutilizzo e il download diretto non è disponibile nell’ambiente di preparazione. Da archiviare in R2 solo con autorizzazione del fornitore o immagini fornite dal titolare."
+  ],
+  "sources": [
+    "https://chtextilypublicidad.com/wp-content/uploads/2026/03/ROLY_compressed%20%281%29.pdf",
+    "https://roly.eu/it/model_SS6432",
+    "https://roly.eu/en/model_SS6438",
+    "https://roly.eu/it/model_SU1070"
+  ]
+}
