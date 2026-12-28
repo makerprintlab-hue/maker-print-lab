@@ -83,9 +83,10 @@ IMPORTAZIONE PRODOTTI IN BLOCCO
 Il backend include POST /api/admin/products/import (solo amministratore).
 Accetta JSON nel formato TEMPLATE_IMPORT_PRODOTTI.json, da 1 a 50 prodotti per chiamata.
 Il codice prodotto identifica il prodotto: se il codice esiste, la scheda viene aggiornata.
-Le varianti inviate sostituiscono le varianti attuali di quel prodotto; inviare quindi l'elenco completo colore/taglia.
+L'importazione in blocco aggiunge le nuove combinazioni colore/taglia senza cancellare quelle già presenti; le combinazioni già esistenti non vengono sovrascritte. Per sostituire completamente le varianti di un prodotto usare invece la modifica della singola scheda prodotto nel pannello admin.
+I nuovi prodotti sono creati non attivi, a meno che nel JSON sia indicato esplicitamente `active: true`; i prodotti già esistenti conservano lo stato se il campo `active` viene omesso. Prezzi, categorie e immagini mancanti non cancellano i valori già presenti.
 Sono controllati codici duplicati, prezzo, colori/taglie duplicate e disponibilità non valida.
-Questa API è predisposta; la schermata visuale di importazione nel pannello admin e il test remoto D1 restano da completare.
+Per il catalogo V34 applicare prima la migrazione `0009_catalog_categories.sql`, che aggiunge le categorie Abbigliamento casual, Abbigliamento da lavoro e T-shirt, polo e felpe senza modificare quelle esistenti. Il test remoto D1 e il controllo finale del catalogo restano da completare.
 
 
 SICUREZZA ACCOUNT - RECUPERO PASSWORD E VERIFICA EMAIL
