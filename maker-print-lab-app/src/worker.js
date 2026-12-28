@@ -119,9 +119,12 @@ async function route(req,env){const url=new URL(req.url),p=url.pathname,m=req.me
     const product=await env.DB.prepare('SELECT id FROM products WHERE code=?').bind(item.code).first();
     if(!product)throw Error(`Importazione non riuscita per ${item.code}`);
     if(item.variants.length){
-     await env.DB.prepare('DELETE FROM variants WHERE product_id=?').bind(product.id).run();
-     const variantStatements=item.variants.map(v=>env.DB.prepare('INSERT INTO variants(id,product_id,color,size,stock,image_key) VALUES(?,?,?,?,?,?)').bind(uid(),product.id,v.color.trim(),v.size.trim(),v.stock===undefined||v.stock===null||v.stock===''?null:Number(v.stock),v.image_key||null));
-     for(let j=0;j<variantStatements.length;j+=80)await env.DB.batch(variantStatements.slice(j,j+80));
+     // Import incrementale: non cancellare mai varianti già presenti.
+     for(const v of item.variants){
+      const color=v.color.trim(),size=v.size.trim();
+      const existing=await env.DB.prepare('SELECT id FROM variants WHERE product_id=? AND color=? AND size=? LIMIT 1').bind(product.id,color,size).first();
+      if(!existing)await env.DB.prepare('INSERT INTO variants(id,product_id,color,size,stock,image_key) VALUES(?,?,?,?,?,?)').bind(uid(),product.id,color,size,v.stock===undefined||v.stock===null||v.stock===''?null:Number(v.stock),v.image_key||null).run();
+     }
     }
    }
    return json({ok:true,imported:created.length,variants:created.reduce((n,x)=>n+x.variants.length,0),codes:created.map(x=>x.code)});
