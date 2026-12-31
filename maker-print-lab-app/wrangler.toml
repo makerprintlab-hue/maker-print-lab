@@ -12,6 +12,3 @@ binding = "DB"
 database_name = "maker-print-lab-db"
 database_id = "1a025c53-3bd7-4a4e-9a32-e048cac3773c"
 
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "maker-print-lab-files"
