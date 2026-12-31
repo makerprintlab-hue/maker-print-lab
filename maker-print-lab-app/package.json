@@ -12,6 +12,7 @@
     "db:migrate:order-fulfillment": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0008_order_fulfillment.sql",
     "db:migrate:acceptance": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0003_quote_acceptance.sql",
     "db:migrate:profile": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0006_customer_profile.sql",
+    "db:migrate:file-storage": "wrangler d1 execute maker-print-lab-db --remote --file=./migrations/0009_d1_file_storage.sql",
     "check:worker": "node --check ./src/worker.js",
     "check:frontend": "node -e \"const fs=require('fs');const s=fs.readFileSync('public/index.html','utf8');const m=[...s.matchAll(/<script(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/script>/gi)];if(!m.length)throw Error('Script frontend non trovato');fs.writeFileSync('.frontend-check.js',m.map(x=>x[1]).join('\\\\n'));\" && node --check ./.frontend-check.js && node -e \"require('fs').unlinkSync('.frontend-check.js')\""
   },
