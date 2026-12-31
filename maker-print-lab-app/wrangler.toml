@@ -10,7 +10,7 @@ run_worker_first = true
 [[d1_databases]]
 binding = "DB"
 database_name = "maker-print-lab-db"
-database_id = "INSERITO_DAL_SETUP"
+database_id = "1a025c53-3bd7-4a4e-9a32-e048cac3773c"
 
 [[r2_buckets]]
 binding = "FILES"
